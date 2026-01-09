@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qonto — Payment Infrastructure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a; 
+            color: #fff;
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* Header */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #222;
+        }
+        .logo { font-size: 28px; font-weight: 700; color: #fff; }
+        .logo span { color: #6366f1; }
+        .meta { text-align: right; font-size: 11px; color: #666; }
+        .meta div { margin-bottom: 2px; }
+        
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 32px;
+            margin-bottom: 24px;
+            padding: 12px 16px;
+            background: linear-gradient(90deg, rgba(99,102,241,0.1) 0%, rgba(99,102,241,0.05) 100%);
+            border-radius: 8px;
+            border-left: 3px solid #6366f1;
+        }
+        .stat { }
+        .stat-value { font-size: 18px; font-weight: 700; color: #fff; }
+        .stat-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        /* Main grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        /* Section */
+        .section {
+            background: #111;
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #222;
+        }
+        .section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6366f1;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #222;
+        }
+        
+        /* Product rows */
+        .product-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #1a1a1a;
+        }
+        .product-row:last-child { border-bottom: none; }
+        
+        .product-name {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+        }
+        .product-detail {
+            font-size: 11px;
+            color: #666;
+            margin-left: 8px;
+        }
+        .suppliers {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .supplier {
+            font-size: 10px;
+            padding: 3px 8px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            color: #888;
+            border: 1px solid #333;
+        }
+        .supplier.internal {
+            background: rgba(99,102,241,0.15);
+            border-color: rgba(99,102,241,0.3);
+            color: #a5b4fc;
+        }
+        .supplier.primary {
+            background: rgba(34,197,94,0.15);
+            border-color: rgba(34,197,94,0.3);
+            color: #86efac;
+        }
+        
+        /* License box */
+        .license-box {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(168,85,247,0.1) 100%);
+            border: 1px solid rgba(99,102,241,0.3);
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .license-main {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .license-badge {
+            background: #6366f1;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .license-badge.pending {
+            background: #f59e0b;
+        }
+        .license-text {
+            font-size: 13px;
+            color: #fff;
+        }
+        .license-detail {
+            font-size: 11px;
+            color: #888;
+        }
+        
+        /* API section */
+        .api-section {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+        .api-box {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 6px;
+            padding: 12px;
+        }
+        .api-title {
+            font-size: 10px;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .api-content {
+            font-size: 11px;
+            color: #888;
+            line-height: 1.5;
+        }
+        .api-content code {
+            background: #1a1a1a;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 10px;
+            color: #a5b4fc;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <div class="logo">Qonto<span>.</span></div>
+                <div style="font-size: 12px; color: #666; margin-top: 4px;">Payment Infrastructure Map</div>
+            </div>
+            <div class="meta">
+                <div>OLINDA SAS</div>
+                <div>ACPR #16958</div>
+                <div>Jan 2026</div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value">€207M</div>
+                <div class="stat-label">Revenue 2024</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">600K+</div>
+                <div class="stat-label">Customers</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">8</div>
+                <div class="stat-label">EU Markets</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">€5B</div>
+                <div class="stat-label">Valuation</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">1,600+</div>
+                <div class="stat-label">Employees</div>
+            </div>
+        </div>
+
+        <!-- Main grid -->
+        <div class="main-grid">
+            
+            <!-- License -->
+            <div class="license-box">
+                <div class="license-main">
+                    <span class="license-badge">Active</span>
+                    <div>
+                        <div class="license-text">Payment Institution License</div>
+                        <div class="license-detail">ACPR #16958 · Since 2018</div>
+                    </div>
+                </div>
+                <div class="license-main">
+                    <span class="license-badge pending">Filed</span>
+                    <div>
+                        <div class="license-text">Banking License</div>
+                        <div class="license-detail">Application July 2025</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banking & Accounts -->
+            <div class="section">
+                <div class="section-title">Banking & Accounts</div>
+                
+                <div class="product-row">
+                    <div class="product-name">Core Banking System</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">Qonto CBS</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Business Accounts</div>
+                    <div class="product-detail">Multi-currency, IBANs</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">Internal</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Fund Safeguarding</div>
+                    <div class="product-detail">€100K FGDR each</div>
+                    <div class="suppliers">
+                        <span class="supplier primary">CM Arkéa</span>
+                        <span class="supplier">Natixis</span>
+                        <span class="supplier">SocGen</span>
+                        <span class="supplier">Rothschild</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards & Payments -->
+            <div class="section">
+                <div class="section-title">Cards & Payments</div>
+                
+                <div class="product-row">
+                    <div class="product-name">Card Issuing</div>
+                    <div class="product-detail">Debit cards, virtual</div>
+                    <div class="suppliers">
+                        <span class="supplier primary">Mastercard</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Card Acquiring</div>
+                    <div class="product-detail">POS terminals</div>
+                    <div class="suppliers">
+                        <span class="supplier primary">Adyen</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Payment Terminals</div>
+                    <div class="product-detail">Smart Pocket, Tap to Pay</div>
+                    <div class="suppliers">
+                        <span class="supplier">Adyen</span>
+                        <span class="supplier">Mollie</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Payment Links</div>
+                    <div class="product-detail">Online collection</div>
+                    <div class="suppliers">
+                        <span class="supplier">Mollie</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transfers -->
+            <div class="section">
+                <div class="section-title">Transfers & Rails</div>
+                
+                <div class="product-row">
+                    <div class="product-name">SEPA Transfers</div>
+                    <div class="product-detail">SCT, SDD, Instant (default)</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">Direct Access</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">International Transfers</div>
+                    <div class="product-detail">50+ currencies, 130+ countries</div>
+                    <div class="suppliers">
+                        <span class="supplier primary">Wise</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Bulk Transfers</div>
+                    <div class="product-detail">400/call via API</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">API v2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance -->
+            <div class="section">
+                <div class="section-title">KYC / AML / Compliance</div>
+                
+                <div class="product-row">
+                    <div class="product-name">KYC / KYB</div>
+                    <div class="product-detail">5,000 accounts/week</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">Internal</span>
+                        <span class="supplier">Mistral AI</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">AML Monitoring</div>
+                    <div class="product-detail">Real-time, SAR filing</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">Internal</span>
+                        <span class="supplier">Mistral AI</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Moshi Chatbot</div>
+                    <div class="product-detail">50%+ automation</div>
+                    <div class="suppliers">
+                        <span class="supplier">Mistral AI</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoicing & Lending -->
+            <div class="section">
+                <div class="section-title">Invoicing & Accounting</div>
+                
+                <div class="product-row">
+                    <div class="product-name">Invoicing</div>
+                    <div class="product-detail">Create, send, track</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">Internal</span>
+                        <span class="supplier primary">Regate</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">E-Invoicing</div>
+                    <div class="product-detail">XRechnung, ZUGFeRD</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">Internal</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Accounting Connect</div>
+                    <div class="product-detail">500 firms via Regate</div>
+                    <div class="suppliers">
+                        <span class="supplier primary">Regate</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lending -->
+            <div class="section">
+                <div class="section-title">Lending & Financing</div>
+                
+                <div class="product-row">
+                    <div class="product-name">Pay Later (BNPL)</div>
+                    <div class="product-detail">€50K max, €50M facilitated</div>
+                    <div class="suppliers">
+                        <span class="supplier internal">Internal</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Financing Hub</div>
+                    <div class="product-detail">€60M funded, 8K projects</div>
+                    <div class="suppliers">
+                        <span class="supplier">Defacto</span>
+                        <span class="supplier">Karmen</span>
+                        <span class="supplier">Silvr</span>
+                    </div>
+                </div>
+                <div class="product-row">
+                    <div class="product-name">Revenue-Based Financing</div>
+                    <div class="product-detail">Partner network</div>
+                    <div class="suppliers">
+                        <span class="supplier">October</span>
+                        <span class="supplier">RiverBank</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Section -->
+            <div class="api-section">
+                <div class="api-box">
+                    <div class="api-title">Business API v2</div>
+                    <div class="api-content">
+                        <code>thirdparty.qonto.com/v2/</code><br>
+                        OAuth 2.0 + API Keys<br>
+                        VoP mandatory Oct 2025
+                    </div>
+                </div>
+                <div class="api-box">
+                    <div class="api-title">Key Endpoints</div>
+                    <div class="api-content">
+                        <code>/transactions</code> <code>/transfers</code><br>
+                        <code>/memberships</code> <code>/labels</code><br>
+                        Bulk: 400 transfers/call
+                    </div>
+                </div>
+                <div class="api-box">
+                    <div class="api-title">Tech Stack</div>
+                    <div class="api-content">
+                        Ruby + Go · PostgreSQL<br>
+                        Kafka · K8s · AWS Frankfurt<br>
+                        EU data residency
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div>Source: Qonto API docs, CGV, ACPR registry, press releases</div>
+            <div>Forest Admin · STACKS Research</div>
+        </div>
+    </div>
+</body>
+</html>
